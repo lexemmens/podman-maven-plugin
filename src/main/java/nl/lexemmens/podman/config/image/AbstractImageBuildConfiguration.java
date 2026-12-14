@@ -90,6 +90,12 @@ public abstract class AbstractImageBuildConfiguration {
     private Map<String, String> args;
 
     /**
+     * Additional arguments to pass to Podman build.
+     */
+    @Parameter
+    private List<String> options;
+
+    /**
      * Collection of user limits to use during Podman build
      */
     @Parameter
@@ -583,6 +589,24 @@ public abstract class AbstractImageBuildConfiguration {
      */
     public void setArgs(Map<String, String> args) {
         this.args = args;
+    }
+
+    /**
+     * Returns additional arguments to pass to Podman build.
+     *
+     * @return Additional arguments, or an empty list when none are configured
+     */
+    public List<String> getOptions() {
+        return options == null ? Collections.emptyList() : options;
+    }
+
+    /**
+     * Sets additional arguments to pass to Podman build.
+     *
+     * @param options The arguments to pass
+     */
+    public void setOptions(List<String> options) {
+        this.options = options;
     }
 
     /**

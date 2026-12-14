@@ -7,6 +7,7 @@ import org.apache.maven.plugin.logging.Log;
 
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
@@ -197,6 +198,13 @@ public class PodmanBuildCommand extends AbstractPodmanCommand {
 
             for (Map.Entry<String, String> ulimit : allUlimitsArgs.entrySet()) {
                 command.withOption(ULIMITS_ARG_CMD, String.format("%s=%s", ulimit.getKey(), ulimit.getValue()));
+            }
+            return this;
+        }
+
+        public Builder addOptions(List<String> options) {
+            for (String option : options) {
+                command.withOption(option, null);
             }
             return this;
         }

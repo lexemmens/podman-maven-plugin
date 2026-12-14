@@ -1,0 +1,36 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>example</groupId>
+    <artifactId>build-options</artifactId>
+    <version>1.0</version>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>nl.lexemmens</groupId>
+                <artifactId>podman-maven-plugin</artifactId>
+                <version>1.20.0-SNAPSHOT</version>
+                <configuration>
+                    <images>
+                        <image>
+                            <name>example</name>
+                            <build>
+                                <options>
+                                    <option>--label</option>
+                                    <option>description=example image</option>
+                                </options>
+                            </build>
+                        </image>
+                    </images>
+                    <batch>
+                        <name>example-%d</name>
+                        <build>
+                            <options>
+                                <option>--network=host</option>
+                            </options>
+                        </build>
+                    </batch>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

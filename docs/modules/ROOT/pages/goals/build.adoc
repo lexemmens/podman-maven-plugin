@@ -110,6 +110,9 @@ list in the resulting image’s configuration.
 
 **See**: https://docs.podman.io/en/latest/markdown/podman-build.1.html#build-arg-arg-value
 
+|<<options,options>>
+|An ordered list of additional arguments passed to `podman build`. Each `<option>` is one process argument.
+
 |tagWithMavenProjectVersion
 |When set to `true`, the resulting container image will be tagged with the current version of the Maven project.
 
@@ -204,6 +207,52 @@ list in the resulting image’s configuration.
 
 Build arguments can also be specified via System Properties, using the syntax: `podman.buildArg.exampleBuildArgument=buildArgumentValue`. Do note that System Properties are global and take precedence over the arguments that are configured
 in the build configuration for each image.
+
+=== Additional build options
+:navtitle: Additional Build Options
+[#options]
+
+Use `<options>` in an image or batch `<build>` section to pass options not otherwise supported by the plugin.
+Each element is passed as one argument, without shell parsing. To pass an option and its value separately,
+use two elements. Options may be repeated.
+
+[source,xml]
+----
+<build>
+    <options>
+        <option>--secret=id=artifactory-user,env=ARTIFACTORY_USER</option>
+        <option>--secret=id=artifactory-token,env=ARTIFACTORY_TOKEN</option>
+        <option>--label</option>
+        <option>description=example image</option>
+    </options>
+</build>
+----
+
+Alternatively, append options to every image build without changing the POM:
+
+[source,bash]
+----
+mvn podman:build '-Dpodman.additionalBuildOpts=--secret=id=artifactory-user,env=ARTIFACTORY_USER --secret=id=artifactory-token,env=ARTIFACTORY_TOKEN'
+----
+
+The property is split into arguments on whitespace (space characters); single or double quotes within the property preserve spaces.
+For example, `'-Dpodman.additionalBuildOpts=--label "description=example image"'` passes two arguments.
+No shell expansion or backslash escaping is performed by the plugin.
+Configured options come after the plugin's generated options, followed by the property options and then the build context.
+Podman determines the effect of conflicting or repeated options. Paths are interpreted relative to Podman's run directory.
+
+The secret examples require Podman to inherit the named environment variables and a `Containerfile` that explicitly
+mounts the secrets, for example:
+
+[source,dockerfile]
+----
+RUN --mount=type=secret,id=artifactory-token test -s /run/secrets/artifactory-token
+----
+
+Build secrets can also come from files; see https://docs.podman.io/en/latest/markdown/podman-build.1.html[Podman's build documentation].
+Secret mounts do not prevent build commands from printing or copying their contents into an image.
+The plugin logs command arguments in debug output and on errors: pass secret references, not secret values.
+Do not interpolate secret values into the POM, build arguments, or filtered Containerfiles.
 
 === Key format recommendations
 [#keyformatrecommendations]

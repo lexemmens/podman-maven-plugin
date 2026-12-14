@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -207,6 +208,49 @@ public class PodmanExecutorServiceTest {
 
         Assertions.assertEquals("podman build --tls-verify=true --format=oci --file=" + image.getBuild().getTargetContainerFile() + " --no-cache=false .",
                 delegate.getCommandAsString());
+    }
+
+    @Test
+    public void testBuildAdditionalOptions() throws MojoExecutionException {
+        when(mavenProject.getBuild()).thenReturn(build);
+        when(build.getDirectory()).thenReturn("target");
+
+        PodmanConfiguration podmanConfig = new TestPodmanConfigurationBuilder().setTlsVerify(TRUE).initAndValidate(mavenProject, log).build();
+        SingleImageConfiguration image = new TestSingleImageConfigurationBuilder("test_image")
+                .setContainerfileDir("src/test/resources")
+                .initAndValidate(mavenProject, log, true)
+                .build();
+        image.getBuild().setOptions(Arrays.asList("--secret=id=user,env=USER", "--label", "description=two words"));
+        image.getBuild().setUlimits(Collections.singletonMap("nofile", "1024"));
+
+        InterceptorCommandExecutorDelegate delegate = new InterceptorCommandExecutorDelegate();
+        podmanExecutorService = new PodmanExecutorService(log, podmanConfig, delegate);
+        podmanExecutorService.build(image, "--secret=id=token,env=TOKEN --label 'example=more words' --secret=id=file,src=/tmp/secret");
+
+        Assertions.assertEquals(Arrays.asList(
+                "podman", "build", "--tls-verify=true", "--format=oci",
+                "--file=" + image.getBuild().getTargetContainerFile(), "--no-cache=false",
+                "--ulimit=nofile=1024", "--secret=id=user,env=USER", "--label", "description=two words",
+                "--secret=id=token,env=TOKEN", "--label", "example=more words",
+                "--secret=id=file,src=/tmp/secret", "."), delegate.getCommand());
+    }
+
+    @Test
+    public void testBuildRejectsUnmatchedQuotesWithoutExecuting() throws MojoExecutionException {
+        when(mavenProject.getBuild()).thenReturn(build);
+        when(build.getDirectory()).thenReturn("target");
+
+        PodmanConfiguration podmanConfig = new TestPodmanConfigurationBuilder().initAndValidate(mavenProject, log).build();
+        SingleImageConfiguration image = new TestSingleImageConfigurationBuilder("test_image")
+                .setContainerfileDir("src/test/resources")
+                .initAndValidate(mavenProject, log, true)
+                .build();
+        podmanExecutorService = new PodmanExecutorService(log, podmanConfig, commandExecutorDelegate);
+
+        MojoExecutionException exception = Assertions.assertThrows(MojoExecutionException.class,
+                () -> podmanExecutorService.build(image, "--label 'unclosed"));
+        Assertions.assertEquals("Unable to parse podman.additionalBuildOpts: check the quoting.", exception.getMessage());
+        Mockito.verifyNoInteractions(commandExecutorDelegate);
     }
 
     @Test
@@ -651,6 +695,10 @@ public class PodmanExecutorServiceTest {
 
         String getCommandAsString() {
             return StringUtils.join(executedCommands, " ");
+        }
+
+        List<String> getCommand() {
+            return executedCommands;
         }
     }
 }
