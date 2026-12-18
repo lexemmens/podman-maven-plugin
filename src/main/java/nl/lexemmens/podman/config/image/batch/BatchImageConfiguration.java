@@ -75,6 +75,7 @@ public class BatchImageConfiguration extends AbstractImageConfiguration<BatchIma
             buildConfiguration.setFormat(getBuild().getFormat());
             buildConfiguration.setCreateLatestTag(getBuild().isCreateLatestTag());
             buildConfiguration.setLabels(getBuild().getLabels());
+            buildConfiguration.setOptions(getBuild().getOptions());
 
             if(getBuild().getPullPolicy().isPresent()) {
                 buildConfiguration.setPullPolicy(getBuild().getPullPolicy().get());

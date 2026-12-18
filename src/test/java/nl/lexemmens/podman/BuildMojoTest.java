@@ -44,6 +44,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -170,6 +171,7 @@ public class BuildMojoTest extends AbstractMojoTest {
                 .setContainerfileDir(DEFAULT_CONTAINERFILE_DIR)
                 .build();
         configureMojo(podman, image, true, false, false, true, true);
+        buildMojo.additionalBuildOpts = "--secret=id=token,env=TOKEN";
 
         when(mavenProject.getBuild()).thenReturn(build);
         when(build.getDirectory()).thenReturn("target");
@@ -177,13 +179,13 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getContainerfileDecorator()).thenReturn(containerfileDecorator);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), eq(buildMojo.additionalBuildOpts))).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
 
         buildMojo.execute();
 
         verify(log, Mockito.times(1)).info("Tagging container images is skipped.");
         verify(mavenFileFilter, Mockito.times(1)).copyFile(isA(MavenFileFilterRequest.class));
-        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class));
+        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class), Mockito.eq("--secret=id=token,env=TOKEN"));
     }
 
     @Test
@@ -199,13 +201,13 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getContainerfileDecorator()).thenReturn(containerfileDecorator);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
 
         Assertions.assertDoesNotThrow(() -> buildMojo.execute());
 
         verify(log, Mockito.times(1)).info("Tagging container images is skipped.");
         verify(mavenFileFilter, Mockito.times(1)).copyFile(isA(MavenFileFilterRequest.class));
-        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class));
+        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class), Mockito.isNull());
     }
 
     @Test
@@ -223,13 +225,13 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getContainerfileDecorator()).thenReturn(containerfileDecorator);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
 
         buildMojo.execute();
 
         verify(log, Mockito.times(1)).info("Tagging container images is skipped.");
         verify(mavenFileFilter, Mockito.times(1)).copyFile(isA(MavenFileFilterRequest.class));
-        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class));
+        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class), Mockito.isNull());
     }
 
     @Test
@@ -246,14 +248,14 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getContainerfileDecorator()).thenReturn(containerfileDecorator);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("sha256:sampleimagehash"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList("sha256:sampleimagehash"));
 
         buildMojo.execute();
 
         verify(log, Mockito.times(0)).info("Tagging container images is skipped.");
         verify(log, Mockito.times(1)).info("No tags specified. Skipping tagging of container images.");
         verify(mavenFileFilter, Mockito.times(1)).copyFile(isA(MavenFileFilterRequest.class));
-        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class));
+        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class), Mockito.isNull());
     }
 
     @Test
@@ -271,14 +273,14 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getContainerfileDecorator()).thenReturn(containerfileDecorator);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("sha256:sampleimagehash"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList("sha256:sampleimagehash"));
 
         buildMojo.execute();
 
         verify(log, Mockito.times(0)).info("Tagging container images is skipped.");
         verify(log, Mockito.times(1)).info("No tags specified. Skipping tagging of container images.");
         verify(mavenFileFilter, Mockito.times(1)).copyFile(isA(MavenFileFilterRequest.class));
-        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class));
+        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class), Mockito.isNull());
     }
 
     @Test
@@ -301,7 +303,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList(imageHash));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList(imageHash));
 
         buildMojo.execute();
 
@@ -309,7 +311,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         verify(log, Mockito.times(0)).info("No tags specified. Skipping tagging of container images.");
         verify(log, Mockito.times(1)).info("Tagging container image " + imageHash + " as " + expectedFullImageName);
         verify(mavenFileFilter, Mockito.times(1)).copyFile(isA(MavenFileFilterRequest.class));
-        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class));
+        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class), Mockito.isNull());
         verify(podmanExecutorService, times(1)).tag(imageHash, expectedFullImageName);
         verifyContainerCatalog(expectedFullImageName);
     }
@@ -334,7 +336,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList(imageHash));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList(imageHash));
 
         buildMojo.execute();
 
@@ -343,7 +345,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         verify(log, Mockito.times(1)).info("Tagging container image " + imageHash + " as registry.example.com/sample:latest");
         verify(mavenFileFilter, Mockito.times(1)).copyFile(isA(MavenFileFilterRequest.class));
 
-        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class));
+        verify(podmanExecutorService, times(1)).build(isA(SingleImageConfiguration.class), Mockito.isNull());
         verify(podmanExecutorService, times(1)).tag(imageHash, expectedFullImageName);
         verifyContainerCatalog(expectedFullImageName);
     }
@@ -475,7 +477,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -534,7 +536,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -601,7 +603,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getContainerfileDecorator()).thenReturn(containerfileDecorator);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -658,7 +660,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -718,7 +720,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -779,7 +781,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -846,7 +848,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -912,7 +914,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 
@@ -1000,7 +1002,7 @@ public class BuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(buildOutputUnderTest);
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(buildOutputUnderTest);
 
         buildMojo.execute();
 

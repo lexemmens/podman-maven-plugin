@@ -43,6 +43,12 @@ public class BuildMojo extends AbstractPodmanMojo {
     boolean skipCatalog;
 
     /**
+     * Additional Podman build arguments applied to every image.
+     */
+    @Parameter(property = "podman.additionalBuildOpts")
+    String additionalBuildOpts;
+
+    /**
      * Constructor
      */
     public BuildMojo() {
@@ -87,7 +93,7 @@ public class BuildMojo extends AbstractPodmanMojo {
         hub.getSecurityContextService().setSecurityContext();
 
         getLog().info("Building container image...");
-        List<String> processOutput = hub.getPodmanExecutorService().build(image);
+        List<String> processOutput = hub.getPodmanExecutorService().build(image, additionalBuildOpts);
 
         // Read the final image hash
         String finalImageHash = processOutput.get(processOutput.size() - 1);

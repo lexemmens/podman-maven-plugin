@@ -7,8 +7,10 @@ import nl.lexemmens.podman.enumeration.PullPolicy;
 import nl.lexemmens.podman.executor.CommandExecutorDelegate;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.logging.Log;
+import org.codehaus.plexus.util.cli.CommandLineUtils;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -51,6 +53,18 @@ public class PodmanExecutorService {
      * @throws MojoExecutionException In case the container image could not be built.
      */
     public List<String> build(SingleImageConfiguration image) throws MojoExecutionException {
+        return build(image, null);
+    }
+
+    /**
+     * Builds an image with additional command-line options.
+     *
+     * @param image The image configuration
+     * @param additionalBuildOpts Additional options, separated by whitespace and optionally quoted
+     * @return The output of the build process
+     * @throws MojoExecutionException If the options cannot be parsed or the build fails
+     */
+    public List<String> build(SingleImageConfiguration image, String additionalBuildOpts) throws MojoExecutionException {
         PodmanBuildCommand.Builder builder = new PodmanBuildCommand.Builder(log, podmanConfig, delegate)
                 .setFormat(image.getBuild().getFormat().getValue())
                 .setContainerFile(image.getBuild().getTargetContainerFile())
@@ -83,14 +97,22 @@ public class PodmanExecutorService {
             builder.setTargetStage(targetStage.get());
         }
 
-        builder.addBuildArgs(image.getBuild().getArgs());
+        builder.addBuildArgs(image.getBuild().getArgs())
+               .addUlimitsArgs(image.getBuild().getUlimits())
+               .addOptions(image.getBuild().getOptions());
+
+        if (additionalBuildOpts != null && !additionalBuildOpts.trim().isEmpty()) {
+            try {
+                builder.addOptions(Arrays.asList(CommandLineUtils.translateCommandline(additionalBuildOpts)));
+            } catch (Exception e) {
+                throw new MojoExecutionException("Unable to parse podman.additionalBuildOpts: check the quoting.");
+            }
+        }
 
         Optional<String> contextDir = image.getBuild().getContextDir();
         if (contextDir.isPresent()) {
             builder = builder.setContextDir(contextDir.get());
         }
-
-        builder.addUlimitsArgs(image.getBuild().getUlimits());
 
         return builder.build().execute();
     }

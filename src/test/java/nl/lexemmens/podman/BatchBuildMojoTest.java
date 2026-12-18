@@ -32,6 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -172,7 +173,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getContainerfileDecorator()).thenReturn(containerfileDecorator);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
 
         assertDoesNotThrow(() -> buildMojo.execute());
     }
@@ -193,6 +194,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
                 .setTags(new String[]{"latest"})
                 .setFormat(ContainerFormat.DOCKER)
                 .build();
+        image.getBuild().setOptions(Arrays.asList("--secret=id=user,env=USER", "--network=host"));
 
         configureMojo(podman, image);
 
@@ -206,7 +208,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
 
         assertDoesNotThrow(() -> buildMojo.execute());
         assertEquals(1, buildMojo.resolvedImages.size());
@@ -221,6 +223,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
         assertTrue(image1.getBuild().getPullPolicy().isPresent());
         assertEquals(PullPolicy.ALWAYS, image1.getBuild().getPullPolicy().get());
         assertEquals(ContainerFormat.DOCKER, image1.getBuild().getFormat());
+        assertEquals(Arrays.asList("--secret=id=user,env=USER", "--network=host"), image1.getBuild().getOptions());
     }
 
     @Test
@@ -235,6 +238,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
                 .setTags(new String[]{"1.0.0"})
                 .setStages(new StageConfiguration[]{phase2Config})
                 .build();
+        image.getBuild().setOptions(Collections.singletonList("--secret=id=token,env=TOKEN"));
 
         configureMojo(podman, image);
 
@@ -248,7 +252,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
         when(serviceHub.getPodmanExecutorService()).thenReturn(podmanExecutorService);
         when(serviceHub.getSecurityContextService()).thenReturn(securityContextService);
         when(serviceHub.getMavenProjectHelper()).thenReturn(mavenProjectHelper);
-        when(podmanExecutorService.build(isA(SingleImageConfiguration.class))).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
+        when(podmanExecutorService.build(isA(SingleImageConfiguration.class), Mockito.isNull())).thenReturn(Collections.singletonList("ca1f5f48ef431c0818d5e8797dfe707557bdc728fe7c3027c75de18f934a3b76"));
 
         assertDoesNotThrow(() -> buildMojo.execute());
 
@@ -269,6 +273,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
         assertNotNull(image1.getBuild());
         assertEquals(1, image1.getBuild().getAllTags().size());
         assertEquals("1.0.0", image1.getBuild().getAllTags().get(0));
+        assertEquals(Collections.singletonList("--secret=id=token,env=TOKEN"), image1.getBuild().getOptions());
 
         SingleImageConfiguration image2 = buildMojo.resolvedImages.get(1);
         assertTrue(expectedImageNames.contains(image1.getImageName()));
@@ -277,6 +282,7 @@ public class BatchBuildMojoTest extends AbstractMojoTest {
         assertNotNull(image2.getBuild());
         assertEquals(1, image2.getBuild().getAllTags().size());
         assertEquals("1.0.0", image2.getBuild().getAllTags().get(0));
+        assertEquals(Collections.singletonList("--secret=id=token,env=TOKEN"), image2.getBuild().getOptions());
     }
 
 
